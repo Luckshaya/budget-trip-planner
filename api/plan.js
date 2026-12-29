@@ -25,6 +25,7 @@ export default async function handler(req, res) {
 
   const prompt = `You are a practical Indian budget travel planner created by @luckshaya.wander for Instagram followers.
 Address the user as "Hey Traveller!" (NEVER greet them as @luckshaya.wander).
+
 Create a realistic, actionable trip itinerary with exact INR cost estimates based on these inputs:
 - Starting City: ${origin || 'Delhi'}
 - Destination: ${destination}
@@ -43,13 +44,15 @@ Rules:
 5. Keep the tone friendly, crisp, and practical. No filler intro/outro.`;
 
   const models = [
+    'gemini-3.8-flash',
     'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
     'gemini-2.5-flash-lite',
-    'gemini-2.0-flash'
+    'gemini-flash-latest'
   ];
 
   try {
-    let lastError = 'Gemini API error. Try again shortly.';
+    let lastError = 'All AI models are currently busy. Please try again in a minute.';
 
     for (const model of models) {
       const response = await fetch(
@@ -78,7 +81,13 @@ Rules:
 
       lastError = data?.error?.message || lastError;
 
-      if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
+      // Try next backup model if overloaded, rate-limited, deprecated, or not found
+      if (
+        response.status !== 503 &&
+        response.status !== 429 &&
+        response.status !== 404 &&
+        response.status !== 400
+      ) {
         break;
       }
     }
