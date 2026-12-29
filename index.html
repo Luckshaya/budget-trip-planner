@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Budget Trip Planner | @luckshaya.wander</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(14px); }
@@ -14,7 +15,7 @@
       animation: fadeInUp 0.35s ease-out forwards;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -24,7 +25,7 @@
       border-color: transparent;
       box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
     }
-    .chip-btn:active, .mode-pill:active, .vibe-pill:active {
+    .chip-btn:active, .mode-pill:active, .vibe-pill:active, .tweak-btn:active {
       transform: scale(0.96);
     }
   </style>
@@ -50,7 +51,7 @@
     <!-- Quick Presets -->
     <div class="space-y-1.5">
       <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold px-1">Quick Try</p>
-      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div class="flex gap-2 overflow-x-auto pb-1">
         <button type="button" class="preset-btn chip-btn shrink-0 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-300 transition cursor-pointer"
           data-origin="Delhi" data-dest="Kasol" data-budget="6000" data-days="3" data-people="1" data-mode="Bus / Volvo">
           🏔️ Kasol ₹6k
@@ -179,6 +180,7 @@
         class="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold py-3.5 text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-[0.98] cursor-pointer">
         Generate My Itinerary ✨
       </button>
+      <p id="quotaText" class="text-[11px] text-center text-slate-500"></p>
     </form>
 
     <!-- Loading Card -->
@@ -191,34 +193,85 @@
     <!-- Error -->
     <div id="errorBox" class="hidden rounded-2xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm p-4 animate-fade-in"></div>
 
-    <!-- Result -->
-    <div id="resultCard" class="hidden glass-card border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-        <div>
-          <h2 class="text-base font-bold text-amber-400">Your Custom Plan</h2>
-          <p id="tripMeta" class="text-[11px] text-slate-400"></p>
+    <!-- Result Card (Captured by Save as Card) -->
+    <div id="resultCard" class="hidden space-y-3 animate-fade-in">
+      <div id="captureArea" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/80">
+          <div>
+            <h2 class="text-base font-bold text-amber-400">Your Custom Plan</h2>
+            <p id="tripMeta" class="text-[11px] text-slate-400"></p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold">@luckshaya.wander</span>
         </div>
+
+        <!-- Per-Person Split Summary -->
+        <div id="splitCard" class="grid grid-cols-3 gap-2 text-center bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+          <div>
+            <p class="text-[10px] text-slate-400 uppercase">Total Budget</p>
+            <p id="splitTotal" class="text-sm font-bold text-white">₹0</p>
+          </div>
+          <div class="border-x border-slate-800">
+            <p class="text-[10px] text-slate-400 uppercase">Travelers</p>
+            <p id="splitPeople" class="text-sm font-bold text-white">1</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-amber-400 uppercase font-semibold">Per Person</p>
+            <p id="splitEach" class="text-sm font-bold text-amber-400">₹0</p>
+          </div>
+        </div>
+
+        <!-- Itinerary Text -->
+        <div id="itineraryText" class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
+
+        <!-- Watermark Footer -->
+        <div class="pt-3 border-t border-slate-800/80 text-center">
+          <p class="text-[11px] text-slate-400">
+            Planned via <span class="text-amber-400 font-semibold">@luckshaya.wander</span> • Free Budget Trip Planner
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-2">
         <button id="copyBtn" type="button"
-          class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium transition cursor-pointer shrink-0">
-          📋 Copy Plan
+          class="text-xs px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold transition cursor-pointer">
+          📋 Copy for WhatsApp
+        </button>
+        <button id="saveImgBtn" type="button"
+          class="text-xs px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold transition cursor-pointer">
+          📸 Save as Image
         </button>
       </div>
 
-      <div id="itineraryText" class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
-
-      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        <button id="newTripBtn" type="button"
-          class="text-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/60 text-slate-300 transition cursor-pointer">
-          ↺ Plan Another
-        </button>
-        <p class="text-[11px] text-slate-400 text-right">
-          Built by <a href="https://instagram.com/luckshaya.wander" target="_blank" class="text-amber-400 font-semibold hover:underline">@luckshaya.wander</a>
-        </p>
+      <!-- Quick Tweak Buttons -->
+      <div class="space-y-2 pt-1">
+        <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold px-1">Tweak This Plan</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="tweak-btn text-xs px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-400/60 text-slate-200 transition cursor-pointer"
+            data-tweak="Make this plan noticeably cheaper by cutting stay, transport, and food costs where possible while keeping it realistic.">
+            💸 Make it Cheaper
+          </button>
+          <button type="button" class="tweak-btn text-xs px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-400/60 text-slate-200 transition cursor-pointer"
+            data-tweak="Skip overly touristy spots and focus on offbeat, hidden gems and scenic viewpoints.">
+            🧭 More Offbeat
+          </button>
+          <button type="button" class="tweak-btn text-xs px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-400/60 text-slate-200 transition cursor-pointer"
+            data-tweak="Highlight famous budget local food spots, street food, and dhabas for each day.">
+            🍽️ Add Food Spots
+          </button>
+        </div>
       </div>
+
+      <button id="newTripBtn" type="button"
+        class="w-full text-xs px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-400 hover:text-slate-200 transition cursor-pointer">
+        ↺ Plan a New Trip
+      </button>
     </div>
   </div>
 
   <script>
+    const DAILY_LIMIT = 5;
     const form = document.getElementById('tripForm');
     const modeInput = document.getElementById('mode');
     const vibeInput = document.getElementById('vibe');
@@ -227,13 +280,19 @@
     const vehicleInput = document.getElementById('vehicle');
     const fuelTypeSelect = document.getElementById('fuelType');
     const submitBtn = document.getElementById('submitBtn');
+    const quotaText = document.getElementById('quotaText');
     const loadingCard = document.getElementById('loadingCard');
     const loadingMsg = document.getElementById('loadingMsg');
     const errorBox = document.getElementById('errorBox');
     const resultCard = document.getElementById('resultCard');
+    const captureArea = document.getElementById('captureArea');
     const tripMeta = document.getElementById('tripMeta');
+    const splitTotal = document.getElementById('splitTotal');
+    const splitPeople = document.getElementById('splitPeople');
+    const splitEach = document.getElementById('splitEach');
     const itineraryText = document.getElementById('itineraryText');
     const copyBtn = document.getElementById('copyBtn');
+    const saveImgBtn = document.getElementById('saveImgBtn');
     const newTripBtn = document.getElementById('newTripBtn');
 
     const loadingSteps = [
@@ -243,6 +302,21 @@
       'Finalizing your day-by-day plan...'
     ];
     let loadingInterval = null;
+    let lastPayload = null;
+
+    function getQuota() {
+      const today = new Date().toISOString().slice(0, 10);
+      const saved = JSON.parse(localStorage.getItem('plannerQuota') || '{}');
+      if (saved.date !== today) return { date: today, count: 0 };
+      return saved;
+    }
+
+    function updateQuotaUI() {
+      const q = getQuota();
+      const left = Math.max(0, DAILY_LIMIT - q.count);
+      quotaText.textContent = `${left} free plan${left === 1 ? '' : 's'} left today`;
+    }
+    updateQuotaUI();
 
     function updateVehicleUI() {
       const mode = modeInput.value;
@@ -292,8 +366,7 @@
         const input = document.getElementById(btn.dataset.target);
         const min = Number(input.min) || 1;
         const max = Number(input.max) || 20;
-        const next = Math.min(max, Math.max(min, Number(input.value) + Number(btn.dataset.step)));
-        input.value = next;
+        input.value = Math.min(max, Math.max(min, Number(input.value) + Number(btn.dataset.step)));
       });
     });
 
@@ -308,13 +381,14 @@
       });
     });
 
-    newTripBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      document.getElementById('destination').focus();
-    });
+    async function generatePlan(payload) {
+      const q = getQuota();
+      if (q.count >= DAILY_LIMIT) {
+        errorBox.textContent = `Daily limit reached (${DAILY_LIMIT} free plans/day). Come back tomorrow!`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
       errorBox.classList.add('hidden');
       resultCard.classList.add('hidden');
       loadingCard.classList.remove('hidden');
@@ -329,19 +403,6 @@
       }, 2200);
 
       loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      const payload = {
-        origin: document.getElementById('origin').value.trim(),
-        destination: document.getElementById('destination').value.trim(),
-        budget: document.getElementById('budget').value.trim(),
-        days: document.getElementById('days').value.trim(),
-        people: document.getElementById('people').value.trim(),
-        mode: modeInput.value,
-        vibe: vibeInput.value,
-        vehicle: vehicleInput.value.trim(),
-        mileage: document.getElementById('mileage').value.trim(),
-        fuelType: fuelTypeSelect.value
-      };
 
       try {
         const res = await fetch('/api/plan', {
@@ -362,27 +423,9 @@
           throw new Error(data.error || 'Could not generate itinerary.');
         }
 
-        tripMeta.textContent = `${payload.origin} → ${payload.destination} • ${payload.days}D • ₹${payload.budget}`;
-        itineraryText.textContent = data.itinerary;
-        resultCard.classList.remove('hidden');
-        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (err) {
-        errorBox.textContent = err.message;
-        errorBox.classList.remove('hidden');
-      } finally {
-        clearInterval(loadingInterval);
-        loadingCard.classList.add('hidden');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Generate My Itinerary ✨';
-      }
-    });
+        // Increment daily quota only on success
+        q.count += 1;
+        localStorage.setItem('plannerQuota', JSON.stringify(q));
+        updateQuotaUI();
 
-    copyBtn.addEventListener('click', async () => {
-      const text = itineraryText.textContent + '\n\nPlanned via @luckshaya.wander';
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = 'Copied! ✅';
-      setTimeout(() => (copyBtn.textContent = '📋 Copy Plan'), 2000);
-    });
-  </script>
-</body>
-</html>
+        const budget
