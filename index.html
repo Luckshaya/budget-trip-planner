@@ -428,4 +428,82 @@
         localStorage.setItem('plannerQuota', JSON.stringify(q));
         updateQuotaUI();
 
-        const budget
+        const budgetNum = Number(payload.budget) || 0;
+        const peopleNum = Math.max(1, Number(payload.people) || 1);
+        const perPerson = Math.round(budgetNum / peopleNum);
+
+        splitTotal.textContent = `₹${budgetNum.toLocaleString('en-IN')}`;
+        splitPeople.textContent = peopleNum;
+        splitEach.textContent = `₹${perPerson.toLocaleString('en-IN')}`;
+
+        tripMeta.textContent = `${payload.origin} → ${payload.destination} • ${payload.days}D • ${payload.mode}`;
+        itineraryText.textContent = data.itinerary;
+        resultCard.classList.remove('hidden');
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        clearInterval(loadingInterval);
+        loadingCard.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate My Itinerary ✨';
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      lastPayload = {
+        origin: document.getElementById('origin').value.trim(),
+        destination: document.getElementById('destination').value.trim(),
+        budget: document.getElementById('budget').value.trim(),
+        days: document.getElementById('days').value.trim(),
+        people: document.getElementById('people').value.trim(),
+        mode: modeInput.value,
+        vibe: vibeInput.value,
+        vehicle: vehicleInput.value.trim(),
+        mileage: document.getElementById('mileage').value.trim(),
+        fuelType: fuelTypeSelect.value
+      };
+      generatePlan(lastPayload);
+    });
+
+    document.querySelectorAll('.tweak-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!lastPayload) return;
+        generatePlan({ ...lastPayload, tweak: btn.dataset.tweak });
+      });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = itineraryText.textContent + '\n\nPlanned via @luckshaya.wander';
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = 'Copied! ✅';
+      setTimeout(() => (copyBtn.textContent = '📋 Copy for WhatsApp'), 2000);
+    });
+
+    saveImgBtn.addEventListener('click', async () => {
+      saveImgBtn.textContent = 'Saving...';
+      try {
+        const canvas = await html2canvas(captureArea, {
+          backgroundColor: '#0f172a',
+          scale: 2
+        });
+        const link = document.createElement('a');
+        link.download = `trip-plan-${(lastPayload?.destination || 'luckshaya').toLowerCase().replace(/\s+/g, '-')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        saveImgBtn.textContent = 'Saved! ✅';
+      } catch {
+        saveImgBtn.textContent = 'Try Screenshot';
+      }
+      setTimeout(() => (saveImgBtn.textContent = '📸 Save as Image'), 2000);
+    });
+
+    newTripBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('destination').focus();
+    });
+  </script>
+</body>
+</html>
