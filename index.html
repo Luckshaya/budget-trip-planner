@@ -27,7 +27,7 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Destination</label>
-          <input id="destination" type="text" placeholder="e.g. Manali, Bir" required
+          <input id="destination" type="text" placeholder="e.g. Manali, Bundi" required
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
         </div>
       </div>
@@ -56,9 +56,9 @@
           <select id="mode"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
             <option>Bike / Motorcycle</option>
+            <option>Car / Road Trip</option>
             <option>Bus / Volvo</option>
             <option>Train</option>
-            <option>Car / Road Trip</option>
             <option>Flight + Cab</option>
           </select>
         </div>
@@ -70,6 +70,31 @@
             <option>Adventure & Trekking</option>
             <option>Chill Cafes & Views</option>
             <option>Friends Group Fun</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Conditional Vehicle Details (Shows only for Bike / Car) -->
+      <div id="vehicleSection" class="space-y-3 pt-2 border-t border-slate-800">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="vehicleLabel" class="block text-xs text-slate-400 mb-1">Bike Model</label>
+            <input id="vehicle" type="text" placeholder="e.g. Meteor 350, Splendor"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Mileage km/l (Optional)</label>
+            <input id="mileage" type="number" min="5" max="120" step="0.5" placeholder="Auto estimate"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Fuel Type</label>
+          <select id="fuelType"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
+            <option>Petrol</option>
+            <option>Diesel</option>
+            <option>CNG</option>
           </select>
         </div>
       </div>
@@ -104,11 +129,35 @@
 
   <script>
     const form = document.getElementById('tripForm');
+    const modeSelect = document.getElementById('mode');
+    const vehicleSection = document.getElementById('vehicleSection');
+    const vehicleLabel = document.getElementById('vehicleLabel');
+    const vehicleInput = document.getElementById('vehicle');
+    const fuelTypeSelect = document.getElementById('fuelType');
     const submitBtn = document.getElementById('submitBtn');
     const errorBox = document.getElementById('errorBox');
     const resultCard = document.getElementById('resultCard');
     const itineraryText = document.getElementById('itineraryText');
     const copyBtn = document.getElementById('copyBtn');
+
+    function updateVehicleUI() {
+      const mode = modeSelect.value;
+      if (mode === 'Bike / Motorcycle') {
+        vehicleSection.classList.remove('hidden');
+        vehicleLabel.textContent = 'Bike Model';
+        vehicleInput.placeholder = 'e.g. Meteor 350, Himalayan';
+        fuelTypeSelect.value = 'Petrol';
+      } else if (mode === 'Car / Road Trip') {
+        vehicleSection.classList.remove('hidden');
+        vehicleLabel.textContent = 'Car Model';
+        vehicleInput.placeholder = 'e.g. Swift, Creta, Brezza';
+      } else {
+        vehicleSection.classList.add('hidden');
+      }
+    }
+
+    modeSelect.addEventListener('change', updateVehicleUI);
+    updateVehicleUI();
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -123,8 +172,11 @@
         budget: document.getElementById('budget').value.trim(),
         days: document.getElementById('days').value.trim(),
         people: document.getElementById('people').value.trim(),
-        mode: document.getElementById('mode').value,
-        vibe: document.getElementById('vibe').value
+        mode: modeSelect.value,
+        vibe: document.getElementById('vibe').value,
+        vehicle: vehicleInput.value.trim(),
+        mileage: document.getElementById('mileage').value.trim(),
+        fuelType: fuelTypeSelect.value
       };
 
       try {
@@ -136,27 +188,4 @@
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.error || 'Could not generate itinerary.');
-        }
-
-        itineraryText.textContent = data.itinerary;
-        resultCard.classList.remove('hidden');
-        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (err) {
-        errorBox.textContent = err.message;
-        errorBox.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Generate My Itinerary ✨';
-      }
-    });
-
-    copyBtn.addEventListener('click', async () => {
-      const text = itineraryText.textContent + '\n\nPlanned via @luckshaya.wander';
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = 'Copied! ✅';
-      setTimeout(() => (copyBtn.textContent = 'Copy for WhatsApp'), 2000);
-    });
-  </script>
-</body>
-</html>
+          throw new Error(data.
