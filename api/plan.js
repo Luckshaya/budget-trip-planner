@@ -32,33 +32,35 @@ Rules:
    - 💡 QUICK SAVING TIPS (2–3 crisp local tips)
 4. Keep the tone friendly, crisp, and practical. No filler intro/outro.`;
 
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash'
+  ];
+
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 1500
-          }
-        })
-      }
-    );
+    let lastError = 'Gemini API error. Try again shortly.';
 
-    const data = await response.json();
+    for (const model of models) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 1500
+            }
+          })
+        }
+      );
 
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || 'Gemini API error. Try again shortly.'
-      });
-    }
+      const data = await response.json();
 
-    const itinerary = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No itinerary generated.';
-    return res.status(200).json({ itinerary });
-  } catch (err) {
-    return res.status(500).json({ error: 'Something went wrong while generating the plan.' });
-  }
-}
+      if (response.ok) {
+        const itinerary =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          'No itinerary generated.';
+        return res.status(200
