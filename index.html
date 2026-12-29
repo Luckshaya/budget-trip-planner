@@ -5,93 +5,156 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Budget Trip Planner | @luckshaya.wander</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.35s ease-out forwards;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .mode-pill.active, .vibe-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0f172a;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+    .chip-btn:active, .mode-pill:active, .vibe-pill:active {
+      transform: scale(0.96);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center px-4 py-8 font-sans">
-  <div class="w-full max-w-md space-y-5">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center px-4 py-7 font-sans relative overflow-x-hidden">
+  <!-- Ambient Background Glow -->
+  <div class="pointer-events-none fixed -top-28 left-1/2 -translate-x-1/2 w-[520px] h-[320px] bg-amber-500/15 rounded-full blur-3xl"></div>
+  <div class="pointer-events-none fixed bottom-0 right-0 w-[300px] h-[300px] bg-orange-600/10 rounded-full blur-3xl"></div>
+
+  <div class="w-full max-w-md space-y-5 relative z-10">
     <!-- Header -->
-    <div class="text-center space-y-1">
-      <div class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-semibold tracking-wide">
-        @luckshaya.wander
+    <div class="text-center space-y-2">
+      <a href="https://instagram.com/luckshaya.wander" target="_blank"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-semibold tracking-wide hover:bg-amber-500/25 transition">
+        <span>✨</span> @luckshaya.wander
+      </a>
+      <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">
+        Budget Trip Planner
+      </h1>
+      <p class="text-xs text-slate-400">Apna budget daalo, ready itinerary paao — fast, honest &amp; free.</p>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="space-y-1.5">
+      <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold px-1">Quick Try</p>
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button type="button" class="preset-btn chip-btn shrink-0 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-300 transition cursor-pointer"
+          data-origin="Delhi" data-dest="Kasol" data-budget="6000" data-days="3" data-people="1" data-mode="Bus / Volvo">
+          🏔️ Kasol ₹6k
+        </button>
+        <button type="button" class="preset-btn chip-btn shrink-0 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-300 transition cursor-pointer"
+          data-origin="Delhi" data-dest="Manali" data-budget="8000" data-days="3" data-people="2" data-mode="Bus / Volvo">
+          ❄️ Manali ₹8k
+        </button>
+        <button type="button" class="preset-btn chip-btn shrink-0 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-300 transition cursor-pointer"
+          data-origin="Delhi" data-dest="Bundi" data-budget="4000" data-days="2" data-people="1" data-mode="Bike / Motorcycle">
+          🏍️ Bundi ₹4k
+        </button>
+        <button type="button" class="preset-btn chip-btn shrink-0 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-xs text-slate-300 transition cursor-pointer"
+          data-origin="Delhi" data-dest="Rishikesh" data-budget="3500" data-days="2" data-people="2" data-mode="Bus / Volvo">
+          🌊 Rishikesh ₹3.5k
+        </button>
       </div>
-      <h1 class="text-2xl font-bold tracking-tight">Budget Trip Planner</h1>
-      <p class="text-sm text-slate-400">Apna budget daalo, ready itinerary paao — 100% free.</p>
     </div>
 
     <!-- Form Card -->
-    <form id="tripForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+    <form id="tripForm" class="glass-card border border-slate-800/90 rounded-3xl p-5 space-y-5 shadow-2xl">
+      <!-- Route -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">From City</label>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">From City</label>
           <input id="origin" type="text" value="Delhi" required
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+            class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40 transition" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Destination</label>
-          <input id="destination" type="text" placeholder="e.g. Manali, Bundi" required
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Destination</label>
+          <input id="destination" type="text" placeholder="e.g. Bir, Spiti, Jaipur" required
+            class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40 transition" />
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Budget (₹)</label>
-          <input id="budget" type="number" min="500" placeholder="8000" required
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+      <!-- Budget -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-medium text-slate-400">Total Budget (₹)</label>
+          <div class="flex gap-1.5">
+            <button type="button" class="budget-chip chip-btn text-[11px] px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 cursor-pointer" data-val="3000">3k</button>
+            <button type="button" class="budget-chip chip-btn text-[11px] px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 cursor-pointer" data-val="5000">5k</button>
+            <button type="button" class="budget-chip chip-btn text-[11px] px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 cursor-pointer" data-val="8000">8k</button>
+            <button type="button" class="budget-chip chip-btn text-[11px] px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 cursor-pointer" data-val="15000">15k</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Days</label>
-          <input id="days" type="number" min="1" max="15" value="3" required
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">People</label>
-          <input id="people" type="number" min="1" max="20" value="1" required
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400 font-semibold text-sm">₹</span>
+          <input id="budget" type="number" min="500" placeholder="8000" value="8000" required
+            class="w-full rounded-xl bg-slate-950/80 border border-slate-800 pl-8 pr-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40 transition" />
         </div>
       </div>
 
+      <!-- Days & People Steppers -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Travel Mode</label>
-          <select id="mode"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
-            <option>Bike / Motorcycle</option>
-            <option>Car / Road Trip</option>
-            <option>Bus / Volvo</option>
-            <option>Train</option>
-            <option>Flight + Cab</option>
-          </select>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Days</label>
+          <div class="flex items-center justify-between rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5">
+            <button type="button" class="stepper-btn w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold cursor-pointer" data-target="days" data-step="-1">−</button>
+            <input id="days" type="number" min="1" max="15" value="3" readonly class="w-10 text-center bg-transparent text-sm font-bold text-white focus:outline-none" />
+            <button type="button" class="stepper-btn w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold cursor-pointer" data-target="days" data-step="1">+</button>
+          </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Vibe</label>
-          <select id="vibe"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
-            <option>Budget & Offbeat</option>
-            <option>Adventure & Trekking</option>
-            <option>Chill Cafes & Views</option>
-            <option>Friends Group Fun</option>
-          </select>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Travelers</label>
+          <div class="flex items-center justify-between rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5">
+            <button type="button" class="stepper-btn w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold cursor-pointer" data-target="people" data-step="-1">−</button>
+            <input id="people" type="number" min="1" max="20" value="1" readonly class="w-10 text-center bg-transparent text-sm font-bold text-white focus:outline-none" />
+            <button type="button" class="stepper-btn w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold cursor-pointer" data-target="people" data-step="1">+</button>
+          </div>
         </div>
       </div>
 
-      <!-- Conditional Vehicle Details (Shows only for Bike / Car) -->
-      <div id="vehicleSection" class="space-y-3 pt-2 border-t border-slate-800">
+      <!-- Travel Mode Pills -->
+      <div class="space-y-2">
+        <label class="block text-[11px] font-medium text-slate-400">How are you travelling?</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="mode-pill active px-2 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-mode="Bike / Motorcycle">🏍️ Bike</button>
+          <button type="button" class="mode-pill px-2 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-mode="Car / Road Trip">🚗 Car</button>
+          <button type="button" class="mode-pill px-2 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-mode="Bus / Volvo">🚌 Bus</button>
+          <button type="button" class="mode-pill px-2 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-mode="Train">🚆 Train</button>
+          <button type="button" class="mode-pill col-span-2 px-2 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-mode="Flight + Cab">✈️ Flight + Cab</button>
+        </div>
+        <input type="hidden" id="mode" value="Bike / Motorcycle" />
+      </div>
+
+      <!-- Conditional Vehicle Details -->
+      <div id="vehicleSection" class="space-y-3 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 animate-fade-in">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label id="vehicleLabel" class="block text-xs text-slate-400 mb-1">Bike Model</label>
-            <input id="vehicle" type="text" placeholder="e.g. Meteor 350, Splendor"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+            <label id="vehicleLabel" class="block text-[11px] font-medium text-slate-400 mb-1">Bike Model</label>
+            <input id="vehicle" type="text" placeholder="e.g. Meteor 350"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Mileage km/l (Optional)</label>
-            <input id="mileage" type="number" min="5" max="120" step="0.5" placeholder="Auto estimate"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Mileage (Optional)</label>
+            <input id="mileage" type="number" min="5" max="120" step="0.5" placeholder="Auto km/l"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
           </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Fuel Type</label>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Fuel Type</label>
           <select id="fuelType"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
+            class="w-full rounded-lg bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 transition">
             <option>Petrol</option>
             <option>Diesel</option>
             <option>CNG</option>
@@ -99,49 +162,90 @@
         </div>
       </div>
 
+      <!-- Vibe Pills -->
+      <div class="space-y-2">
+        <label class="block text-[11px] font-medium text-slate-400">Trip Vibe</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="vibe-pill active px-2.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-vibe="Budget & Offbeat">🧭 Budget &amp; Offbeat</button>
+          <button type="button" class="vibe-pill px-2.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-vibe="Adventure & Trekking">⛰️ Adventure &amp; Trek</button>
+          <button type="button" class="vibe-pill px-2.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-vibe="Chill Cafes & Views">☕ Chill &amp; Cafes</button>
+          <button type="button" class="vibe-pill px-2.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-xs font-semibold text-slate-300 transition cursor-pointer" data-vibe="Friends Group Fun">🎉 Friends Group</button>
+        </div>
+        <input type="hidden" id="vibe" value="Budget & Offbeat" />
+      </div>
+
+      <!-- CTA Button -->
       <button id="submitBtn" type="submit"
-        class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-3 text-sm transition cursor-pointer">
+        class="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold py-3.5 text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-[0.98] cursor-pointer">
         Generate My Itinerary ✨
       </button>
     </form>
 
+    <!-- Loading Card -->
+    <div id="loadingCard" class="hidden glass-card border border-amber-500/25 rounded-3xl p-6 text-center space-y-3 animate-fade-in">
+      <div class="w-9 h-9 mx-auto rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
+      <p id="loadingMsg" class="text-sm font-medium text-amber-300">Crafting your budget trip...</p>
+      <p class="text-[11px] text-slate-500">Usually takes 5–10 seconds</p>
+    </div>
+
     <!-- Error -->
-    <div id="errorBox" class="hidden rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm p-3"></div>
+    <div id="errorBox" class="hidden rounded-2xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm p-4 animate-fade-in"></div>
 
     <!-- Result -->
-    <div id="resultCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-amber-400">Your Custom Plan</h2>
+    <div id="resultCard" class="hidden glass-card border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+        <div>
+          <h2 class="text-base font-bold text-amber-400">Your Custom Plan</h2>
+          <p id="tripMeta" class="text-[11px] text-slate-400"></p>
+        </div>
         <button id="copyBtn" type="button"
-          class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
-          Copy for WhatsApp
+          class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium transition cursor-pointer shrink-0">
+          📋 Copy Plan
         </button>
       </div>
+
       <div id="itineraryText" class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
 
-      <!-- Creator Promo Footer -->
-      <div class="pt-3 border-t border-slate-800 text-center space-y-1">
-        <p class="text-xs text-slate-400">Built by <a href="https://instagram.com/luckshaya.wander" target="_blank" class="text-amber-400 font-semibold hover:underline">@luckshaya.wander</a></p>
-        <p class="text-[11px] text-slate-500">Follow for budget rides, treks & offbeat guides!</p>
+      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+        <button id="newTripBtn" type="button"
+          class="text-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/60 text-slate-300 transition cursor-pointer">
+          ↺ Plan Another
+        </button>
+        <p class="text-[11px] text-slate-400 text-right">
+          Built by <a href="https://instagram.com/luckshaya.wander" target="_blank" class="text-amber-400 font-semibold hover:underline">@luckshaya.wander</a>
+        </p>
       </div>
     </div>
   </div>
 
   <script>
     const form = document.getElementById('tripForm');
-    const modeSelect = document.getElementById('mode');
+    const modeInput = document.getElementById('mode');
+    const vibeInput = document.getElementById('vibe');
     const vehicleSection = document.getElementById('vehicleSection');
     const vehicleLabel = document.getElementById('vehicleLabel');
     const vehicleInput = document.getElementById('vehicle');
     const fuelTypeSelect = document.getElementById('fuelType');
     const submitBtn = document.getElementById('submitBtn');
+    const loadingCard = document.getElementById('loadingCard');
+    const loadingMsg = document.getElementById('loadingMsg');
     const errorBox = document.getElementById('errorBox');
     const resultCard = document.getElementById('resultCard');
+    const tripMeta = document.getElementById('tripMeta');
     const itineraryText = document.getElementById('itineraryText');
     const copyBtn = document.getElementById('copyBtn');
+    const newTripBtn = document.getElementById('newTripBtn');
+
+    const loadingSteps = [
+      'Checking routes & distances...',
+      'Calculating fuel & budget split...',
+      'Finding budget stays & local eats...',
+      'Finalizing your day-by-day plan...'
+    ];
+    let loadingInterval = null;
 
     function updateVehicleUI() {
-      const mode = modeSelect.value;
+      const mode = modeInput.value;
       if (mode === 'Bike / Motorcycle') {
         vehicleSection.classList.remove('hidden');
         vehicleLabel.textContent = 'Bike Model';
@@ -156,15 +260,75 @@
       }
     }
 
-    modeSelect.addEventListener('change', updateVehicleUI);
-    updateVehicleUI();
+    function setActiveMode(modeVal) {
+      modeInput.value = modeVal;
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === modeVal);
+      });
+      updateVehicleUI();
+    }
+
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => setActiveMode(btn.dataset.mode));
+    });
+
+    document.querySelectorAll('.vibe-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        vibeInput.value = btn.dataset.vibe;
+        document.querySelectorAll('.vibe-pill').forEach(b => {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+
+    document.querySelectorAll('.budget-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('budget').value = btn.dataset.val;
+      });
+    });
+
+    document.querySelectorAll('.stepper-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const min = Number(input.min) || 1;
+        const max = Number(input.max) || 20;
+        const next = Math.min(max, Math.max(min, Number(input.value) + Number(btn.dataset.step)));
+        input.value = next;
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('origin').value = btn.dataset.origin;
+        document.getElementById('destination').value = btn.dataset.dest;
+        document.getElementById('budget').value = btn.dataset.budget;
+        document.getElementById('days').value = btn.dataset.days;
+        document.getElementById('people').value = btn.dataset.people;
+        setActiveMode(btn.dataset.mode);
+      });
+    });
+
+    newTripBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('destination').focus();
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorBox.classList.add('hidden');
       resultCard.classList.add('hidden');
+      loadingCard.classList.remove('hidden');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Planning your trip...';
+      submitBtn.textContent = 'Planning...';
+
+      let stepIdx = 0;
+      loadingMsg.textContent = loadingSteps[0];
+      loadingInterval = setInterval(() => {
+        stepIdx = (stepIdx + 1) % loadingSteps.length;
+        loadingMsg.textContent = loadingSteps[stepIdx];
+      }, 2200);
+
+      loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       const payload = {
         origin: document.getElementById('origin').value.trim(),
@@ -172,8 +336,8 @@
         budget: document.getElementById('budget').value.trim(),
         days: document.getElementById('days').value.trim(),
         people: document.getElementById('people').value.trim(),
-        mode: modeSelect.value,
-        vibe: document.getElementById('vibe').value,
+        mode: modeInput.value,
+        vibe: vibeInput.value,
         vehicle: vehicleInput.value.trim(),
         mileage: document.getElementById('mileage').value.trim(),
         fuelType: fuelTypeSelect.value
@@ -191,13 +355,14 @@
         try {
           data = JSON.parse(rawText);
         } catch {
-          throw new Error('Server error — check api/plan.js code or try again in a minute.');
+          throw new Error('Server error — please try again in a minute.');
         }
 
         if (!res.ok) {
           throw new Error(data.error || 'Could not generate itinerary.');
         }
 
+        tripMeta.textContent = `${payload.origin} → ${payload.destination} • ${payload.days}D • ₹${payload.budget}`;
         itineraryText.textContent = data.itinerary;
         resultCard.classList.remove('hidden');
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -205,6 +370,8 @@
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
       } finally {
+        clearInterval(loadingInterval);
+        loadingCard.classList.add('hidden');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Generate My Itinerary ✨';
       }
@@ -214,7 +381,7 @@
       const text = itineraryText.textContent + '\n\nPlanned via @luckshaya.wander';
       await navigator.clipboard.writeText(text);
       copyBtn.textContent = 'Copied! ✅';
-      setTimeout(() => (copyBtn.textContent = 'Copy for WhatsApp'), 2000);
+      setTimeout(() => (copyBtn.textContent = '📋 Copy Plan'), 2000);
     });
   </script>
 </body>
