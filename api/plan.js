@@ -36,18 +36,18 @@ Create a realistic, actionable trip itinerary with exact INR cost estimates base
 
 Rules:
 1. Keep the total estimated cost STRICTLY within ₹${budget}. Include a ~10% buffer if possible.${fuelRule}
-3. Be honest: if the budget is too tight for the destination/days/mode/fuel, briefly suggest how to cut costs (e.g., sleeper train/bus, hostels/homestays, dhabas, sharing fuel).
+3. Be honest: if the budget is too tight for the destination/days/mode/fuel, briefly suggest how to cut costs.
 4. Format cleanly using simple plain text sections with emojis:
    - 💰 BUDGET BREAKDOWN (Show Fuel Calculation line clearly for Bike/Car, then Stay, Food, Tolls/Local/Activities, Buffer — with approximate ₹ amounts)
-   - 🗓️ DAY-BY-DAY PLAN (Morning, Afternoon, Evening for each day)
+   - 🗓️ DAY-BY-DAY PLAN (Morning, Afternoon, Evening for each day — keep each bullet concise)
    - 💡 QUICK SAVING TIPS (2–3 crisp local tips)
 5. Keep the tone friendly, crisp, and practical. No filler intro/outro.`;
 
+  // Fastest lightweight models first
   const models = [
-    'gemini-3.8-flash',
     'gemini-3.5-flash-lite',
-    'gemini-3.5-flash',
     'gemini-2.5-flash-lite',
+    'gemini-3.8-flash',
     'gemini-flash-latest'
   ];
 
@@ -55,40 +55,50 @@ Rules:
     let lastError = 'All AI models are currently busy. Please try again in a minute.';
 
     for (const model of models) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 4000
-            }
-          })
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000); // 9s timeout per model
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 2500
+              }
+            })
+          }
+        );
+
+        clearTimeout(timeout);
+        const data = await response.json();
+
+        if (response.ok) {
+          const itinerary =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            'No itinerary generated.';
+          return res.status(200).json({ itinerary });
         }
-      );
 
-      const data = await response.json();
+        lastError = data?.error?.message || lastError;
 
-      if (response.ok) {
-        const itinerary =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-          'No itinerary generated.';
-        return res.status(200).json({ itinerary });
-      }
-
-      lastError = data?.error?.message || lastError;
-
-      // Try next backup model if overloaded, rate-limited, deprecated, or not found
-      if (
-        response.status !== 503 &&
-        response.status !== 429 &&
-        response.status !== 404 &&
-        response.status !== 400
-      ) {
-        break;
+        if (
+          response.status !== 503 &&
+          response.status !== 429 &&
+          response.status !== 404 &&
+          response.status !== 400
+        ) {
+          break;
+        }
+      } catch (err) {
+        clearTimeout(timeout);
+        lastError = err.name === 'AbortError' ? 'Model timed out, trying backup...' : lastError;
+        continue;
       }
     }
 
