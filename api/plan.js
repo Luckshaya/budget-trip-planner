@@ -23,7 +23,8 @@ export default async function handler(req, res) {
     ? `\n2. FUEL & DISTANCE MATH: Estimate the approximate round-trip road distance in km (including minor local sightseeing). Use the typical current ${fuelType || 'Petrol'} price in the starting state of ${origin || 'Delhi'} (mention the assumed ₹/litre rate and mileage used). Calculate fuel cost transparently: (Round-trip km ÷ Mileage) × Fuel Price. Add toll estimates if travelling by car.`
     : '';
 
-  const prompt = `You are a practical Indian budget travel planner built for @luckshaya.wander.
+  const prompt = `You are a practical Indian budget travel planner created by @luckshaya.wander for Instagram followers.
+Address the user as "Hey Traveller!" (NEVER greet them as @luckshaya.wander).
 Create a realistic, actionable trip itinerary with exact INR cost estimates based on these inputs:
 - Starting City: ${origin || 'Delhi'}
 - Destination: ${destination}
