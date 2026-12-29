@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Only POST allowed' });
   }
 
-  const { origin, destination, days, budget, people, mode, vibe, vehicle, mileage, fuelType } = req.body || {};
+  const { origin, destination, days, budget, people, mode, vibe, vehicle, mileage, fuelType, tweak } = req.body || {};
 
   if (!destination || !days || !budget) {
     return res.status(400).json({ error: 'Destination, days, and budget are required.' });
@@ -23,6 +23,10 @@ export default async function handler(req, res) {
     ? `\n2. FUEL & DISTANCE MATH: Estimate the approximate round-trip road distance in km (including minor local sightseeing). Use the typical current ${fuelType || 'Petrol'} price in the starting state of ${origin || 'Delhi'} (mention the assumed ₹/litre rate and mileage used). Calculate fuel cost transparently: (Round-trip km ÷ Mileage) × Fuel Price. Add toll estimates if travelling by car.`
     : '';
 
+  const tweakInstruction = tweak
+    ? `\n- SPECIAL TWEAK REQUESTED BY USER: ${tweak}`
+    : '';
+
   const prompt = `You are a practical Indian budget travel planner created by @luckshaya.wander for Instagram followers.
 Address the user as "Hey Traveller!" (NEVER greet them as @luckshaya.wander).
 
@@ -32,7 +36,7 @@ Create a realistic, actionable trip itinerary with exact INR cost estimates base
 - Duration: ${days} days
 - Total Budget: ₹${budget} (${people || 1} traveler(s))
 - Mode of Travel: ${mode || 'Budget / Public Transport'}${vehicleInfo}
-- Trip Vibe: ${vibe || 'Balanced & Offbeat'}
+- Trip Vibe: ${vibe || 'Balanced & Offbeat'}${tweakInstruction}
 
 Rules:
 1. Keep the total estimated cost STRICTLY within ₹${budget}. Include a ~10% buffer if possible.${fuelRule}
@@ -43,7 +47,6 @@ Rules:
    - 💡 QUICK SAVING TIPS (2–3 crisp local tips)
 5. Keep the tone friendly, crisp, and practical. No filler intro/outro.`;
 
-  // Fastest lightweight models first
   const models = [
     'gemini-3.5-flash-lite',
     'gemini-2.5-flash-lite',
@@ -56,7 +59,7 @@ Rules:
 
     for (const model of models) {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 9000); // 9s timeout per model
+      const timeout = setTimeout(() => controller.abort(), 9000);
 
       try {
         const response = await fetch(
