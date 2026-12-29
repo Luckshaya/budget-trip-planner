@@ -112,7 +112,7 @@
     <div id="resultCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-base font-bold text-amber-400">Your Custom Plan</h2>
-        <button id="copyBtn"
+        <button id="copyBtn" type="button"
           class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
           Copy for WhatsApp
         </button>
@@ -185,7 +185,37 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error('Server error — check api/plan.js code or try again in a minute.');
+        }
 
         if (!res.ok) {
-          throw new Error(data.
+          throw new Error(data.error || 'Could not generate itinerary.');
+        }
+
+        itineraryText.textContent = data.itinerary;
+        resultCard.classList.remove('hidden');
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate My Itinerary ✨';
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = itineraryText.textContent + '\n\nPlanned via @luckshaya.wander';
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = 'Copied! ✅';
+      setTimeout(() => (copyBtn.textContent = 'Copy for WhatsApp'), 2000);
+    });
+  </script>
+</body>
+</html>
